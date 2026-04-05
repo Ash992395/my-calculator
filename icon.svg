@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="100" fill="#1a1a1f"/>
+  <!-- Display screen -->
+  <rect x="60" y="60" width="392" height="110" rx="20" fill="#111116" stroke="#2a2a32" stroke-width="4"/>
+  <!-- Display number -->
+  <text x="420" y="143" text-anchor="end" font-family="SF Pro Display, Segoe UI, Arial" font-size="72" font-weight="300" fill="white">0</text>
+  <!-- Buttons row 1 -->
+  <circle cx="100" cy="240" r="42" fill="#363d4a"/>
+  <circle cx="200" cy="240" r="42" fill="#363d4a"/>
+  <circle cx="300" cy="240" r="42" fill="rgba(255,153,55,0.2)"/>
+  <circle cx="400" cy="240" r="42" fill="rgba(255,153,55,0.2)"/>
+  <!-- Buttons row 2 -->
+  <circle cx="100" cy="340" r="42" fill="#363d4a"/>
+  <circle cx="200" cy="340" r="42" fill="#363d4a"/>
+  <circle cx="300" cy="340" r="42" fill="#363d4a"/>
+  <circle cx="400" cy="340" r="42" fill="rgba(255,153,55,0.2)"/>
+  <!-- Buttons row 3 -->
+  <circle cx="100" cy="440" r="42" fill="rgba(255,55,68,0.2)"/>
+  <circle cx="230" cy="440" r="42" fill="#363d4a"/>
+  <circle cx="310" cy="440" r="42" fill="#363d4a"/>
+  <circle cx="400" cy="440" r="42" fill="#ff9800"/>
+  <!-- Symbols -->
+  <text x="100" y="256" text-anchor="middle" font-family="Arial" font-size="36" fill="#cfe3fd">AC</text>
+  <text x="200" y="256" text-anchor="middle" font-family="Arial" font-size="40" fill="#cfe3fd">%</text>
+  <text x="300" y="256" text-anchor="middle" font-family="Arial" font-size="46" fill="#ffb65e">÷</text>
+  <text x="400" y="256" text-anchor="middle" font-family="Arial" font-size="46" fill="#ffb65e">×</text>
+  <text x="100" y="357" text-anchor="middle" font-family="Arial" font-size="40" fill="white">7</text>
+  <text x="200" y="357" text-anchor="middle" font-family="Arial" font-size="40" fill="white">8</text>
+  <text x="300" y="357" text-anchor="middle" font-family="Arial" font-size="40" fill="white">9</text>
+  <text x="400" y="357" text-anchor="middle" font-family="Arial" font-size="46" fill="#ffb65e">−</text>
+  <text x="230" y="457" text-anchor="middle" font-family="Arial" font-size="40" fill="white">0</text>
+  <text x="310" y="457" text-anchor="middle" font-family="Arial" font-size="40" fill="white">.</text>
+  <text x="400" y="457" text-anchor="middle" font-family="Arial" font-size="46" fill="white">=</text>
+</svg>

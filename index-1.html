@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- ✅ PWA: Manifest link -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- ✅ PWA: iOS support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Calculator">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- ✅ PWA: Theme color (status bar color on Android) -->
+  <meta name="theme-color" content="#101012">
+
+  <style>
+    :root {
+      --bg-gradient:   linear-gradient(135deg, #101012 0%, #23262b 100%);
+      --glass:         rgba(34, 39, 49, 0.70);
+      --glass-light:   rgba(255,255,255,0.05);
+      --white:         #fff;
+      --button-text:   #f9f9f9;
+      --button-glass:  rgba(48, 55, 68, 0.80);
+      --button-orange: linear-gradient(135deg, #ff9800 16%, #e66600 85%);
+      --operator-text: #ffb65e;
+      --operator-bg:   rgba(255, 153, 55, 0.13);
+      --secondary-bg:  rgba(99, 99, 104, 0.30);
+      --delete-bg:     rgba(255, 55, 68, 0.15);
+      --delete-text:   #ff4968;
+      --border:        rgba(255,255,255,0.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      /* ✅ PWA: Full screen feel */
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      background: var(--bg-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Display', 'Segoe UI', Arial, sans-serif;
+      /* Prevent pull-to-refresh breaking the app feel */
+      overscroll-behavior: none;
+    }
+
+    .calculator-container {
+      background: var(--glass);
+      border-radius: 2rem;
+      box-shadow: 0 8px 48px 0 rgba(0,0,0,0.66);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 2rem 1rem 1.6rem 1rem;
+      width: 340px;
+      max-width: 97vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      animation: fadeinup 0.5s cubic-bezier(.22,1.02,.45,.98) both;
+    }
+
+    @keyframes fadeinup {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: none; opacity: 1; }
+    }
+
+    .calc-expression {
+      width: 100%;
+      text-align: right;
+      padding: 0 1rem 0 0;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.35);
+      min-height: 20px;
+      letter-spacing: 0.03em;
+      word-break: break-all;
+    }
+
+    .calculator-display {
+      width: 100%;
+      text-align: right;
+      word-break: break-all;
+      color: var(--white);
+      background: transparent;
+      font-size: 2.6rem;
+      font-weight: 300;
+      padding: 0.2em 1rem 0.6em 0;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      user-select: all;
+      text-shadow: 0 1.5px 3px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+
+    .calculator-display.error { color: #ff6b6b; font-size: 1.8rem; }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 64px);
+      gap: 1em;
+      justify-content: center;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 64px;
+      width: 64px;
+      font-size: 1.45em;
+      font-family: inherit;
+      color: var(--button-text);
+      background: var(--button-glass);
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      cursor: pointer;
+      outline: none;
+      font-weight: 500;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.1s, transform 0.08s;
+    }
+
+    .btn:active { transform: scale(0.91); background: rgba(38,45,66,0.50); }
+
+    .btn.operator { color: var(--operator-text); background: var(--operator-bg); font-weight: bold; }
+    .btn.equal    { color: #fff8ee; background: var(--button-orange); font-weight: 700; border: none; }
+    .btn.equal:active { background: linear-gradient(135deg, #ffb94c 0%, #ff9800 100%); }
+    .btn.secondary{ color: #cfe3fd; background: var(--secondary-bg); font-weight: bold; }
+    .btn.delete   { color: var(--delete-text); background: var(--delete-bg); font-weight: bold; }
+
+    .btn.zero {
+      grid-column: span 2;
+      width: calc(64px * 2 + 1em);
+      border-radius: 40px;
+      justify-content: flex-start;
+      padding-left: 1.9em;
+      font-size: 1.25em;
+    }
+
+    .btn svg {
+      width: 1.2em; height: 1.2em;
+      stroke: currentColor; fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    @media (max-width: 400px) {
+      .calculator-container {
+        width: 100vw;
+        border-radius: 1.2rem;
+        padding: 1.2rem 0.4rem 1rem 0.4rem;
+      }
+      .calculator-grid {
+        grid-template-columns: repeat(4, minmax(52px, 1fr));
+        gap: 0.75em;
+      }
+      .btn { height: 54px; width: 54px; font-size: 1.1em; }
+      .btn.zero {
+        width: calc(54px * 2 + 0.75em);
+        border-radius: 32px;
+        padding-left: 1.6em;
+      }
+      .calculator-display { font-size: 2.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator-container">
+  <div class="calc-expression" id="expression"></div>
+  <input type="text" class="calculator-display" id="display" value="0" readonly autocomplete="off" />
+
+  <div class="calculator-grid" id="calc-grid">
+    <button class="btn secondary" data-action="ac"      >AC</button>
+    <button class="btn secondary" data-action="sign"    >+/−</button>
+    <button class="btn operator"  data-action="percent" >%</button>
+    <button class="btn operator"  data-action="divide"  >÷</button>
+
+    <button class="btn" data-digit="7">7</button>
+    <button class="btn" data-digit="8">8</button>
+    <button class="btn" data-digit="9">9</button>
+    <button class="btn operator" data-action="multiply">×</button>
+
+    <button class="btn" data-digit="4">4</button>
+    <button class="btn" data-digit="5">5</button>
+    <button class="btn" data-digit="6">6</button>
+    <button class="btn operator" data-action="subtract">−</button>
+
+    <button class="btn" data-digit="1">1</button>
+    <button class="btn" data-digit="2">2</button>
+    <button class="btn" data-digit="3">3</button>
+    <button class="btn operator" data-action="add">+</button>
+
+    <button class="btn delete" data-action="delete">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+        <line x1="18" y1="9" x2="12" y2="15"/>
+        <line x1="12" y1="9" x2="18" y2="15"/>
+      </svg>
+    </button>
+    <button class="btn zero" data-digit="0">0</button>
+    <button class="btn"      data-action="dot"  >.</button>
+    <button class="btn equal" data-action="equal">=</button>
+  </div>
+</div>
+
+<script>
+  const display    = document.getElementById('display');
+  const expression = document.getElementById('expression');
+  const grid       = document.getElementById('calc-grid');
+
+  let input = '0', result = null, lastOperator = '';
+  let isNewInput = true, repeatOperator = '', repeatOperand = '';
+  let hasDot = false, errorTimer = null;
+
+  function updateDisplay(val) { display.value = val !== undefined ? val : input; }
+  function updateExpression(expr) { expression.textContent = expr || ''; }
+
+  function formatNumber(num) {
+    if (Math.abs(num) > 999999999) return num.toExponential(4);
+    return parseFloat(num.toFixed(10)).toString();
+  }
+
+  function reset() {
+    if (errorTimer) { clearTimeout(errorTimer); errorTimer = null; }
+    input = '0'; result = null; lastOperator = '';
+    repeatOperator = ''; repeatOperand = '';
+    isNewInput = true; hasDot = false;
+    display.classList.remove('error');
+    updateDisplay(); updateExpression('');
+  }
+
+  function handleNumber(num) {
+    if (input === 'Error') reset();
+    if (isNewInput) { input = '' + num; isNewInput = false; }
+    else if (input.length < 13) {
+      if (!(input === '0' && num === '0'))
+        input = (input === '0') ? '' + num : input + num;
+    }
+    updateDisplay();
+  }
+
+  function handleDot() {
+    if (input === 'Error') reset();
+    if (isNewInput) { input = '0.'; isNewInput = false; hasDot = true; }
+    else if (!hasDot) { input += '.'; hasDot = true; }
+    updateDisplay();
+  }
+
+  function opSymbol(op) { return {'+':'+','-':'−','*':'×','/':'÷'}[op] || op; }
+
+  function handleOperator(op) {
+    if (input === 'Error') reset();
+    let currNum = parseFloat(input);
+    if (lastOperator && !isNewInput) {
+      result = compute(result, currNum, lastOperator);
+      if (result === null || !isFinite(result)) { handleError(); return; }
+      input = formatNumber(result); updateDisplay();
+    } else if (!lastOperator) { result = currNum; }
+    updateExpression(input + ' ' + opSymbol(op));
+    isNewInput = true; lastOperator = op; hasDot = false;
+    repeatOperator = ''; repeatOperand = '';
+  }
+
+  function handleEqual() {
+    if (input === 'Error') { reset(); return; }
+    let currNum = parseFloat(input);
+    if (lastOperator && !isNewInput) {
+      let exprStr = formatNumber(result) + ' ' + opSymbol(lastOperator) + ' ' + input + ' =';
+      result = compute(result, currNum, lastOperator);
+      if (result === null || !isFinite(result)) { handleError(); return; }
+      repeatOperator = lastOperator; repeatOperand = currNum;
+      lastOperator = ''; input = formatNumber(result);
+      isNewInput = true; hasDot = input.includes('.');
+      updateExpression(exprStr); updateDisplay();
+    } else if (repeatOperator && isNewInput) {
+      let prev = parseFloat(input);
+      result = compute(prev, repeatOperand, repeatOperator);
+      if (result === null || !isFinite(result)) { handleError(); return; }
+      updateExpression(input + ' ' + opSymbol(repeatOperator) + ' ' + repeatOperand + ' =');
+      input = formatNumber(result); isNewInput = true;
+      hasDot = input.includes('.'); updateDisplay();
+    }
+  }
+
+  function handlePercent() {
+    if (input === 'Error') reset();
+    input = formatNumber(parseFloat(input) / 100);
+    isNewInput = false; hasDot = input.includes('.');
+    updateDisplay();
+  }
+
+  function handleSign() {
+    if (input === 'Error' || input === '0') return;
+    input = input.startsWith('-') ? input.slice(1) : '-' + input;
+    updateDisplay();
+  }
+
+  function handleDelete() {
+    if (input === 'Error') { reset(); return; }
+    if (isNewInput) return;
+    if (input.length > 1) {
+      if (input.endsWith('.')) hasDot = false;
+      input = input.slice(0, -1);
+    } else { input = '0'; }
+    if (!input.includes('.')) hasDot = false;
+    updateDisplay();
+  }
+
+  function handleError() {
+    input = 'Error'; result = null; lastOperator = ''; isNewInput = true; hasDot = false;
+    display.classList.add('error');
+    updateDisplay('Error'); updateExpression('Cannot divide by zero');
+    errorTimer = setTimeout(reset, 1500);
+  }
+
+  function compute(a, b, op) {
+    switch(op) {
+      case '+': return a + b;
+      case '-': return a - b;
+      case '*': return a * b;
+      case '/': return b === 0 ? null : a / b;
+      default:  return b;
+    }
+  }
+
+  const opMap = { 'add':'+', 'subtract':'-', 'multiply':'*', 'divide':'/' };
+
+  grid.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const digit  = btn.dataset.digit;
+    if (digit !== undefined)  { handleNumber(digit);           return; }
+    if (action === 'dot')     { handleDot();                   return; }
+    if (action === 'ac')      { reset();                       return; }
+    if (action === 'percent') { handlePercent();               return; }
+    if (action === 'sign')    { handleSign();                  return; }
+    if (action === 'delete')  { handleDelete();                return; }
+    if (action in opMap)      { handleOperator(opMap[action]); return; }
+    if (action === 'equal')   { handleEqual();                 return; }
+  });
+
+  window.addEventListener('keydown', function(e) {
+    if (e.repeat) return;
+    if (e.key >= '0' && e.key <= '9') { handleNumber(e.key); return; }
+    switch(e.key) {
+      case '.':         handleDot();           break;
+      case 'Backspace': handleDelete();        break;
+      case 'Escape':    reset();               break;
+      case '%':         handlePercent();       break;
+      case '+':         handleOperator('+');   break;
+      case '-':         handleOperator('-');   break;
+      case '*':         handleOperator('*');   break;
+      case '/': e.preventDefault(); handleOperator('/'); break;
+      case 'Enter': case '=': handleEqual();  break;
+    }
+  });
+
+  // ✅ PWA: Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => console.log('✅ SW registered'))
+        .catch(err => console.log('SW error:', err));
+    });
+  }
+
+  reset();
+</script>
+</body>
+</html>
